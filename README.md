@@ -292,8 +292,8 @@ git push origin feature/NewFeature
 
 **Vishal Raman**
 
-- GitHub: https://github.com/yourusername
-- LinkedIn: https://linkedin.com/in/yourprofile
+- GitHub: https://github.com/thevishalmisra
+- LinkedIn: https://www.linkedin.com/in/vishal-raman-80b60525b/
 
 ---
 
