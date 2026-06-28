@@ -288,12 +288,13 @@ git push origin feature/NewFeature
 
 ---
 
-# 👨‍💻 Author
+# 👨‍💻 Feel free to Contact !!
 
 **Vishal Raman**
 
 - GitHub: https://github.com/thevishalmisra
 - LinkedIn: https://www.linkedin.com/in/vishal-raman-80b60525b/
+- Gamil: ramanvishal29@gmail.com
 
 ---
 
@@ -304,5 +305,7 @@ This project is licensed under the MIT License.
 ---
 
 ⭐ If you found this project helpful, don't forget to star the repository! 
+
+# Notice !!
 
 ✨ work in progress more things are coming soon !!
