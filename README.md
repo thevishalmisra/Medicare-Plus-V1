@@ -1,4 +1,4 @@
-# 🏥 MediCare+
+# 🏥 MediCare+ - V1
 
 > A modern healthcare management platform built with React, TypeScript, and Vite that simplifies healthcare services by providing doctor appointments, medical test booking, medication tracking, hospital discovery, health reports, and role-based dashboards in one unified application.
 
@@ -308,4 +308,4 @@ This project is licensed under the MIT License.
 
 # Notice !!
 
-✨ work in progress more things are coming soon !!
+✨ work in progress more things are coming soon in Version 2 !!
