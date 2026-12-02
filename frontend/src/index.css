@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 33% 98%;
+    --foreground: 215 32% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 32% 17%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 32% 17%;
+    --primary: 174 64% 29%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 174 25% 93%;
+    --secondary-foreground: 174 64% 22%;
+    --muted: 210 24% 95%;
+    --muted-foreground: 215 16% 43%;
+    --accent: 174 25% 93%;
+    --accent-foreground: 174 64% 22%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 24% 88%;
+    --input: 214 24% 84%;
+    --ring: 174 64% 29%;
+    --radius: 0.75rem;
+
+    --health-primary: 174 64% 29%;
+    --health-secondary: 204 70% 38%;
+    --health-accent: 35 82% 51%;
+    --health-success: 150 58% 34%;
+    --health-warning: 35 82% 51%;
+    --health-error: 0 70% 50%;
+    --health-neutral: 210 24% 95%;
+  }
+
+  .dark {
+    --background: 215 30% 9%;
+    --foreground: 210 25% 94%;
+    --card: 215 28% 12%;
+    --card-foreground: 210 25% 94%;
+    --popover: 215 28% 12%;
+    --popover-foreground: 210 25% 94%;
+    --primary: 170 55% 48%;
+    --primary-foreground: 215 30% 9%;
+    --secondary: 215 20% 18%;
+    --secondary-foreground: 210 25% 94%;
+    --muted: 215 20% 17%;
+    --muted-foreground: 214 15% 66%;
+    --accent: 174 30% 18%;
+    --accent-foreground: 170 55% 68%;
+    --destructive: 0 60% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 18% 22%;
+    --input: 215 18% 26%;
+    --ring: 170 55% 48%;
+
+    --health-primary: 170 55% 48%;
+    --health-secondary: 200 70% 60%;
+    --health-accent: 38 80% 60%;
+    --health-success: 150 50% 52%;
+    --health-warning: 38 80% 60%;
+    --health-error: 0 70% 62%;
+    --health-neutral: 215 20% 17%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family:
+      Inter,
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .page-section {
+    @apply py-14 sm:py-20;
+  }
+
+  .gradient-text {
+    @apply text-primary;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .home-hero {
+    background:
+      linear-gradient(180deg, hsl(var(--background)) 0%, transparent 100%),
+      radial-gradient(
+        circle at 85% 20%,
+        hsl(var(--primary) / 0.1),
+        transparent 32%
+      );
+  }
+
+  .home-hero-particles,
+  .particles-bg {
+    background: none;
+  }
+
+  .glass-morphism {
+    @apply border bg-card shadow-sm;
+    backdrop-filter: none;
+  }
+
+  .hover-lift {
+    @apply transition-colors duration-200;
+  }
+
+  .hover-lift:hover {
+    @apply border-primary/30;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .magnetic-button {
+    @apply transition-colors duration-200;
+  }
+
+  .glow-primary,
+  .glow-secondary,
+  .pulse-glow {
+    box-shadow: none;
+    animation: none;
+  }
+
+  .float,
+  .shimmer,
+  .morphing-bg,
+  .animate-fade-in-up,
+  .animate-scale-in {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  #root > div:has(> .app-header--authenticated) {
+    padding-left: 16rem;
+  }
+
+  .app-header--authenticated {
+    margin-left: -16rem;
+    width: calc(100% + 16rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
