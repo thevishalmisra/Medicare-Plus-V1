@@ -288,13 +288,13 @@ export default function HireNurse() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header isAuthenticated={true} userType="patient" userName="John Doe" />
+      <Header />
 
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            Hire Nurses & Caregivers
+            Find Caregiver Support
           </h1>
           <p className="text-muted-foreground">
             Find qualified healthcare professionals for home care and assistance

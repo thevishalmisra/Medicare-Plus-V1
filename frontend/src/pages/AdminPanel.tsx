@@ -688,19 +688,19 @@ export default function AdminPanel() {
               <CardContent>
                 <div className="space-y-2 font-mono text-sm">
                   <p className="text-green-600">
-                    [2024-01-16 10:30:15] INFO: User authentication successful
+                    [2026-12-02 10:30:15] INFO: User authentication successful
                   </p>
                   <p className="text-blue-600">
-                    [2024-01-16 10:29:42] INFO: Database backup completed
+                    [2026-12-02 10:29:42] INFO: Database backup completed
                   </p>
                   <p className="text-yellow-600">
-                    [2024-01-16 10:28:33] WARN: High CPU usage detected
+                    [2026-12-02 10:28:33] WARN: High CPU usage detected
                   </p>
                   <p className="text-green-600">
-                    [2024-01-16 10:27:21] INFO: Medication reminder sent
+                    [2026-12-02 10:27:21] INFO: Medication reminder sent
                   </p>
                   <p className="text-red-600">
-                    [2024-01-16 10:26:18] ERROR: Failed to send email
+                    [2026-12-02 10:26:18] ERROR: Failed to send email
                     notification
                   </p>
                 </div>

@@ -97,9 +97,7 @@ export default function Login() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-health-primary">
               <Heart className="h-7 w-7 text-white" />
             </div>
-            <h1 className="text-3xl font-semibold">
-              Welcome to MediCare+
-            </h1>
+            <h1 className="text-3xl font-semibold">Welcome to MediCare+</h1>
             <p className="text-muted-foreground mt-2 animate-fade-in-up animate-delay-100">
               Your complete health management solution
             </p>
@@ -108,27 +106,29 @@ export default function Login() {
           {/* User Type Selection */}
           <div className="grid grid-cols-2 gap-4 mb-8 animate-fade-in-up animate-delay-100">
             <Button
-              variant={userType === "patient" ? "default" : "outline"}
+              variant="outline"
+              aria-pressed={userType === "patient"}
               onClick={() => setUserType("patient")}
               className={`h-auto p-4 flex flex-col items-center space-y-2 ${
                 userType === "patient"
-                  ? "border-primary bg-primary/5"
+                  ? "border-primary bg-primary/10 text-primary"
                   : "hover:border-health-primary/50"
               }`}
             >
-              <User className="h-6 w-6" />
+              <User className="!size-6" aria-hidden="true" />
               <span>Patient</span>
             </Button>
             <Button
-              variant={userType === "healthcare" ? "default" : "outline"}
+              variant="outline"
+              aria-pressed={userType === "healthcare"}
               onClick={() => setUserType("healthcare")}
               className={`h-auto p-4 flex flex-col items-center space-y-2 ${
                 userType === "healthcare"
-                  ? "border-primary bg-primary/5"
+                  ? "border-primary bg-primary/10 text-primary"
                   : "hover:border-health-primary/50"
               }`}
             >
-              <Stethoscope className="h-6 w-6" />
+              <Stethoscope className="!size-6" aria-hidden="true" />
               <span>Healthcare Provider</span>
             </Button>
           </div>

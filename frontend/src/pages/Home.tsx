@@ -110,14 +110,14 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ">
                       Taken
                     </span>
                   </div>
                 </div>
                 <div className="rounded-xl border p-4">
                   <div className="flex items-center gap-3">
-                    <span className="rounded-lg bg-blue-50 p-2 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                    <span className="rounded-lg bg-blue-50 p-2 text-blue-700 ">
                       <FileText className="h-5 w-5" />
                     </span>
                     <div>

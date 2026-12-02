@@ -425,7 +425,11 @@ export default function MyMedications() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
+      <Header
+        isAuthenticated={true}
+        userType="patient"
+        userName="Rahul Sharma"
+      />
 
       {/* Hero Section */}
       <section className="relative pt-20 pb-12 overflow-hidden">
@@ -438,9 +442,9 @@ export default function MyMedications() {
             <h1 className="mb-4 text-3xl font-semibold md:text-4xl">
               Smart Health Management
             </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
               Comprehensive medication tracking, health monitoring, and
-              AI-powered prescription management
+              Medication and prescription management
             </p>
           </div>
         </div>
@@ -475,7 +479,7 @@ export default function MyMedications() {
                   <CardContent className="p-6 text-center">
                     <Video className="h-8 w-8 mx-auto mb-3 text-health-primary" />
                     <h3 className="font-semibold mb-1">Video Consultation</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                    <p className="text-sm text-gray-600 ">
                       Talk to your doctor
                     </p>
                   </CardContent>
@@ -484,7 +488,7 @@ export default function MyMedications() {
                   <CardContent className="p-6 text-center">
                     <Phone className="h-8 w-8 mx-auto mb-3 text-health-secondary" />
                     <h3 className="font-semibold mb-1">Call Doctor</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                    <p className="text-sm text-gray-600 ">
                       Quick phone call
                     </p>
                   </CardContent>
@@ -493,7 +497,7 @@ export default function MyMedications() {
                   <CardContent className="p-6 text-center">
                     <MessageSquare className="h-8 w-8 mx-auto mb-3 text-blue-600" />
                     <h3 className="font-semibold mb-1">Message Doctor</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                    <p className="text-sm text-gray-600 ">
                       Send a message
                     </p>
                   </CardContent>
@@ -502,7 +506,7 @@ export default function MyMedications() {
                   <CardContent className="p-6 text-center">
                     <Upload className="h-8 w-8 mx-auto mb-3 text-purple-600" />
                     <h3 className="font-semibold mb-1">Upload Prescription</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                    <p className="text-sm text-gray-600 ">
                       Add new medications
                     </p>
                   </CardContent>
@@ -511,7 +515,7 @@ export default function MyMedications() {
 
               {/* Medication List */}
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <h2 className="text-2xl font-bold text-gray-900 ">
                   Your Medications
                 </h2>
                 <Button
@@ -535,10 +539,10 @@ export default function MyMedications() {
                             <Pill className="h-6 w-6 text-health-primary" />
                           </div>
                           <div>
-                            <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                            <h3 className="text-xl font-bold text-gray-900 ">
                               {medication.name}
                             </h3>
-                            <p className="text-gray-600 dark:text-gray-300">
+                            <p className="text-gray-600 ">
                               {medication.dosage} • {medication.frequency}
                             </p>
                             <div className="flex items-center space-x-2 mt-1">
@@ -555,7 +559,7 @@ export default function MyMedications() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="text-red-500 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900/20 mb-2 h-8 w-8"
+                            className="text-red-500 hover:text-red-700 hover:bg-red-100 mb-2 h-8 w-8"
                             onClick={() =>
                               setMedications(
                                 medications.filter(
@@ -566,7 +570,7 @@ export default function MyMedications() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
-                          <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                          <div className="text-sm text-gray-500 mb-1">
                             Adherence
                           </div>
                           <div className="text-2xl font-bold text-health-primary">
@@ -590,14 +594,14 @@ export default function MyMedications() {
                       {/* Schedule */}
                       <div className="grid md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">
+                          <h4 className="font-semibold mb-2 text-gray-900 ">
                             Daily Schedule
                           </h4>
                           <div className="space-y-2">
                             {medication.timeSlots.map((time, index) => (
                               <div
                                 key={index}
-                                className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded-lg"
+                                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
                               >
                                 <div className="flex items-center space-x-2">
                                   <Clock className="h-4 w-4 text-gray-400" />
@@ -609,7 +613,7 @@ export default function MyMedications() {
                           </div>
                         </div>
                         <div>
-                          <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">
+                          <h4 className="font-semibold mb-2 text-gray-900 ">
                             Prescription Details
                           </h4>
                           <div className="space-y-2 text-sm">
@@ -864,7 +868,7 @@ export default function MyMedications() {
                     <CardContent className="p-6">
                       <div className="flex justify-between items-start mb-4">
                         <div>
-                          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                          <h3 className="text-xl font-bold text-gray-900 mb-2">
                             {condition.name}
                           </h3>
                           <div className="flex items-center space-x-4">
@@ -892,7 +896,7 @@ export default function MyMedications() {
 
                       <div className="grid md:grid-cols-3 gap-6">
                         <div>
-                          <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                          <h4 className="font-semibold mb-3 text-gray-900 ">
                             Symptoms
                           </h4>
                           <div className="space-y-2">
@@ -909,7 +913,7 @@ export default function MyMedications() {
                         </div>
 
                         <div>
-                          <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                          <h4 className="font-semibold mb-3 text-gray-900 ">
                             Triggers
                           </h4>
                           <div className="space-y-2">
@@ -926,7 +930,7 @@ export default function MyMedications() {
                         </div>
 
                         <div>
-                          <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                          <h4 className="font-semibold mb-3 text-gray-900 ">
                             Medications
                           </h4>
                           <div className="space-y-2">
@@ -944,11 +948,11 @@ export default function MyMedications() {
                       </div>
 
                       {condition.notes && (
-                        <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                          <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">
+                        <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                          <h4 className="font-semibold mb-2 text-gray-900 ">
                             Notes
                           </h4>
-                          <p className="text-sm text-gray-600 dark:text-gray-300">
+                          <p className="text-sm text-gray-600 ">
                             {condition.notes}
                           </p>
                         </div>
@@ -995,7 +999,7 @@ export default function MyMedications() {
                               {latest.date}
                             </div>
                           </div>
-                          <div className="h-20 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
+                          <div className="h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                             <BarChart3 className="h-8 w-8 text-gray-400" />
                           </div>
                         </div>
@@ -1029,7 +1033,7 @@ export default function MyMedications() {
                               {latest.date}
                             </div>
                           </div>
-                          <div className="h-20 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
+                          <div className="h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                             <TrendingUp className="h-8 w-8 text-gray-400" />
                           </div>
                         </div>
@@ -1063,7 +1067,7 @@ export default function MyMedications() {
                               {latest.date}
                             </div>
                           </div>
-                          <div className="h-20 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
+                          <div className="h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                             <TrendingUp className="h-8 w-8 text-gray-400" />
                           </div>
                         </div>
@@ -1097,7 +1101,7 @@ export default function MyMedications() {
                               {latest.date}
                             </div>
                           </div>
-                          <div className="h-20 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
+                          <div className="h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                             <BarChart3 className="h-8 w-8 text-gray-400" />
                           </div>
                         </div>
@@ -1131,7 +1135,7 @@ export default function MyMedications() {
                               {latest.date}
                             </div>
                           </div>
-                          <div className="h-20 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
+                          <div className="h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                             <Thermometer className="h-8 w-8 text-gray-400" />
                           </div>
                         </div>
@@ -1167,7 +1171,7 @@ export default function MyMedications() {
                               {latest.date}
                             </div>
                           </div>
-                          <div className="h-20 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
+                          <div className="h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                             <Activity className="h-8 w-8 text-gray-400" />
                           </div>
                         </div>
@@ -1193,7 +1197,7 @@ export default function MyMedications() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {!selectedFile && !extractedData && (
-                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-12 text-center">
+                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center">
                       <div className="space-y-4">
                         <div className="flex justify-center space-x-4">
                           <Button
@@ -1208,7 +1212,7 @@ export default function MyMedications() {
                             Take Photo
                           </Button>
                         </div>
-                        <p className="text-gray-600 dark:text-gray-300">
+                        <p className="text-gray-600 ">
                           Supported formats: PDF, JPG, PNG, HEIC
                         </p>
                       </div>
@@ -1221,7 +1225,7 @@ export default function MyMedications() {
                       <h3 className="text-lg font-semibold mb-2">
                         Processing Prescription...
                       </h3>
-                      <p className="text-gray-600 dark:text-gray-300">
+                      <p className="text-gray-600 ">
                         Our AI is reading and extracting medication information
                       </p>
                     </div>
@@ -1245,7 +1249,7 @@ export default function MyMedications() {
                           <CardTitle>Extracted Prescription Details</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          <div className="grid md:grid-cols-3 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                          <div className="grid md:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg">
                             <div>
                               <Label className="text-sm font-medium">
                                 Doctor
@@ -1281,17 +1285,17 @@ export default function MyMedications() {
                                 (med: any, index: number) => (
                                   <div
                                     key={index}
-                                    className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
+                                    className="p-4 border border-gray-200 rounded-lg"
                                   >
                                     <div className="grid md:grid-cols-2 gap-4">
                                       <div>
                                         <h4 className="font-semibold text-lg">
                                           {med.name}
                                         </h4>
-                                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                                        <p className="text-sm text-gray-600 ">
                                           {med.dosage} • {med.frequency}
                                         </p>
-                                        <p className="text-sm text-gray-600 dark:text-gray-300">
+                                        <p className="text-sm text-gray-600 ">
                                           Duration: {med.duration}
                                         </p>
                                       </div>

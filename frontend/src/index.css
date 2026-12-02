@@ -34,36 +34,6 @@
     --health-neutral: 210 24% 95%;
   }
 
-  .dark {
-    --background: 215 30% 9%;
-    --foreground: 210 25% 94%;
-    --card: 215 28% 12%;
-    --card-foreground: 210 25% 94%;
-    --popover: 215 28% 12%;
-    --popover-foreground: 210 25% 94%;
-    --primary: 170 55% 48%;
-    --primary-foreground: 215 30% 9%;
-    --secondary: 215 20% 18%;
-    --secondary-foreground: 210 25% 94%;
-    --muted: 215 20% 17%;
-    --muted-foreground: 214 15% 66%;
-    --accent: 174 30% 18%;
-    --accent-foreground: 170 55% 68%;
-    --destructive: 0 60% 42%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 215 18% 22%;
-    --input: 215 18% 26%;
-    --ring: 170 55% 48%;
-
-    --health-primary: 170 55% 48%;
-    --health-secondary: 200 70% 60%;
-    --health-accent: 38 80% 60%;
-    --health-success: 150 50% 52%;
-    --health-warning: 38 80% 60%;
-    --health-error: 0 70% 62%;
-    --health-neutral: 215 20% 17%;
-  }
-
   * {
     @apply border-border;
   }
@@ -74,6 +44,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    color-scheme: light;
     font-family:
       Inter,
       ui-sans-serif,
@@ -161,11 +132,11 @@
 }
 
 @media (min-width: 1024px) {
-  #root > div:has(> .app-header--authenticated) {
+  #root > div:has(> .app-header[data-sidebar-open="true"]) {
     padding-left: 16rem;
   }
 
-  .app-header--authenticated {
+  .app-header[data-sidebar-open="true"] {
     margin-left: -16rem;
     width: calc(100% + 16rem);
   }

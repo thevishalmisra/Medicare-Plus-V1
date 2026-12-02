@@ -113,11 +113,9 @@ export default function Dashboard() {
                   <p className="text-sm font-medium text-muted-foreground">
                     Medications Due
                   </p>
-                  <p className="text-3xl font-semibold text-red-600">
-                    2
-                  </p>
+                  <p className="text-3xl font-semibold text-red-600">2</p>
                 </div>
-                <div className="rounded-lg bg-red-100 p-3 dark:bg-red-900/30">
+                <div className="rounded-lg bg-red-100 p-3 ">
                   <Pill className="h-6 w-6 text-red-600" />
                 </div>
               </div>
@@ -130,11 +128,9 @@ export default function Dashboard() {
                   <p className="text-sm font-medium text-muted-foreground">
                     Adherence Rate
                   </p>
-                  <p className="text-3xl font-semibold text-green-600">
-                    92%
-                  </p>
+                  <p className="text-3xl font-semibold text-green-600">92%</p>
                 </div>
-                <div className="rounded-lg bg-green-100 p-3 dark:bg-green-900/30">
+                <div className="rounded-lg bg-green-100 p-3 ">
                   <TrendingUp className="h-6 w-6 text-green-600" />
                 </div>
               </div>
@@ -305,9 +301,9 @@ export default function Dashboard() {
                   className="w-full justify-start"
                   variant="outline"
                 >
-                  <Link to="/chatbot">
-                    <Bell className="mr-2 h-4 w-4" />
-                    Health Assistant
+                  <Link to="/reports">
+                    <FileText className="mr-2 h-4 w-4" />
+                    View Reports
                   </Link>
                 </Button>
               </CardContent>
@@ -334,9 +330,9 @@ export default function Dashboard() {
                 <div className="flex items-start space-x-3">
                   <CheckCircle className="h-4 w-4 text-green-500 mt-0.5" />
                   <div>
-                    <p className="text-sm font-medium">Test Results Ready</p>
+                    <p className="text-sm font-medium">Report Ready</p>
                     <p className="text-xs text-gray-600">
-                      Blood work results are now available
+                      Your blood work report is now available
                     </p>
                   </div>
                 </div>

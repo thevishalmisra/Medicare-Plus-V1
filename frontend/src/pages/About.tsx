@@ -82,10 +82,10 @@ export default function About() {
 
   return (
     <div className="min-h-screen">
-      <Header isAuthenticated={true} userType="patient" userName="John Doe" />
+      <Header />
 
       {/* Hero Section */}
-      <section className="morphing-bg py-20 text-white relative overflow-hidden">
+      <section className="relative overflow-hidden border-b bg-card py-14 text-foreground sm:py-20">
         {/* Animated background */}
         <div className="absolute inset-0 particles-bg" />
 
@@ -100,11 +100,9 @@ export default function About() {
             </Badge>
             <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in-up animate-delay-100">
               Revolutionizing Healthcare
-              <span className="block text-primary">
-                Through Technology
-              </span>
+              <span className="block text-primary">Through Technology</span>
             </h1>
-            <p className="text-xl md:text-2xl text-blue-100 animate-fade-in-up animate-delay-200">
+            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
               We're building the future of healthcare management, making it more
               accessible, intelligent, and patient-centered than ever before.
             </p>
@@ -252,15 +250,15 @@ export default function About() {
                 MediCare+ was born from a simple observation: managing health
                 shouldn't be complicated. Our founders, a team of healthcare
                 professionals and technology experts, witnessed firsthand the
-                challenges patients faced in managing medications, appointments,
-                and health records.
+                challenges patients faced while managing medications and health
+                records.
               </p>
               <p className="text-lg text-muted-foreground mb-6">
-                In 2023, we set out to create a solution that would simplify
-                healthcare management while leveraging the power of artificial
-                intelligence to provide personalized insights and support. What
-                started as a medication reminder app has evolved into a
-                comprehensive health management platform.
+                We set out to create a solution that would simplify healthcare
+                management while leveraging the power of artificial intelligence
+                to provide personalized insights and support. What started as a
+                medication reminder app has evolved into a comprehensive health
+                management platform.
               </p>
               <p className="text-lg text-muted-foreground">
                 Today, MediCare+ serves thousands of patients and healthcare

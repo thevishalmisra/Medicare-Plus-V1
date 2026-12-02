@@ -69,26 +69,26 @@ export default function DoctorDashboard() {
     {
       id: 1,
       name: "Rahul Sharma",
-      lastVisit: "2024-01-10",
+      lastVisit: "2026-11-25",
       condition: "Hypertension",
       status: "stable",
-      nextAppointment: "2024-01-15",
+      nextAppointment: "2026-12-02",
     },
     {
       id: 2,
       name: "Anjali Verma",
-      lastVisit: "2024-01-08",
+      lastVisit: "2026-11-22",
       condition: "Type 2 Diabetes",
       status: "monitoring",
-      nextAppointment: "2024-01-18",
+      nextAppointment: "2026-12-05",
     },
     {
       id: 3,
       name: "Vikram Singh",
-      lastVisit: "2024-01-05",
+      lastVisit: "2026-11-18",
       condition: "High Cholesterol",
       status: "stable",
-      nextAppointment: "2024-01-20",
+      nextAppointment: "2026-12-08",
     },
   ]);
 
@@ -99,7 +99,7 @@ export default function DoctorDashboard() {
       patient: "Rahul Sharma",
       description: "Review prescription renewal for Lisinopril",
       priority: "high",
-      dueDate: "2024-01-15",
+      dueDate: "2026-12-02",
     },
     {
       id: 2,
@@ -107,7 +107,7 @@ export default function DoctorDashboard() {
       patient: "Anjali Verma",
       description: "Review lab results and follow up",
       priority: "medium",
-      dueDate: "2024-01-16",
+      dueDate: "2026-12-03",
     },
     {
       id: 3,
@@ -115,7 +115,7 @@ export default function DoctorDashboard() {
       patient: "Vikram Singh",
       description: "Complete discharge summary",
       priority: "low",
-      dueDate: "2024-01-18",
+      dueDate: "2026-12-05",
     },
   ]);
 
