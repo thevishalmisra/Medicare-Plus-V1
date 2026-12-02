@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { api, errorMessage, type Account } from "@/lib/api";
+import { ROUTES } from "@/config/navigation";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -61,25 +63,19 @@ export default function Login() {
     resolver: zodResolver(signupSchema),
   });
 
-  const onLoginSubmit = (data: LoginFormData) => {
-    console.log("Login data:", data, "User type:", userType);
-    // Simulate login - in real app, this would be an API call
-    if (userType === "healthcare") {
-      navigate("/doctor-dashboard");
-    } else {
-      navigate("/dashboard");
+  const [authError, setAuthError] = useState("");
+  const submitAccount = async (path: string, body: object) => {
+    setAuthError("");
+    try {
+      const account = await api<Account>(path, "POST", body);
+      navigate(account.role === "doctor" ? ROUTES.doctorDashboard : ROUTES.dashboard, { replace: true });
+    } catch (error) {
+      setAuthError(errorMessage(error));
     }
   };
-
-  const onSignupSubmit = (data: SignupFormData) => {
-    console.log("Signup data:", data, "User type:", userType);
-    // Simulate signup - in real app, this would be an API call
-    if (userType === "healthcare") {
-      navigate("/doctor-dashboard");
-    } else {
-      navigate("/dashboard");
-    }
-  };
+  const onLoginSubmit = (data: LoginFormData) => submitAccount("/auth/login", data);
+  const onSignupSubmit = ({ firstName, lastName, email, password }: SignupFormData) =>
+    submitAccount("/auth/signup", { firstName, lastName, email, password, role: userType === "healthcare" ? "doctor" : "patient" });
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
@@ -157,6 +153,7 @@ export default function Login() {
                 </TabsList>
 
                 <TabsContent value="login" className="space-y-4">
+                  {authError && <p role="alert" className="text-sm text-destructive">{authError}</p>}
                   <form
                     onSubmit={handleSubmitLogin(onLoginSubmit)}
                     className="space-y-4"
@@ -218,6 +215,7 @@ export default function Login() {
                 </TabsContent>
 
                 <TabsContent value="signup" className="space-y-4">
+                  {authError && <p role="alert" className="text-sm text-destructive">{authError}</p>}
                   <form
                     onSubmit={handleSubmitSignup(onSignupSubmit)}
                     className="space-y-4"

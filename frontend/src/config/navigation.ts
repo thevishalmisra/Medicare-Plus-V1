@@ -7,30 +7,16 @@ export const ROUTES = {
   hireNurse: "/hire-nurse",
   medications: "/medications",
   reports: "/reports",
-  admin: "/admin",
+  patientProfile: "/patient-profile",
 } as const;
 
-export type UserType = "patient" | "doctor" | "admin";
+export type UserType = "patient" | "doctor";
 
-export const publicNavigation = [
-  { name: "Home", href: ROUTES.home },
+export const sidebarLinks = [
   { name: "About", href: ROUTES.about },
+  { name: "Patient profile", href: ROUTES.patientProfile },
   { name: "Caregiver support", href: ROUTES.hireNurse },
+  { name: "Medications", href: ROUTES.medications },
+  { name: "Reports", href: ROUTES.reports },
+  { name: "Doctor overview", href: ROUTES.doctorDashboard },
 ];
-
-export const getAuthenticatedNavigation = (userType: UserType) => {
-  if (userType === "doctor") {
-    return [{ name: "Doctor overview", href: ROUTES.doctorDashboard }];
-  }
-
-  if (userType === "admin") {
-    return [{ name: "Admin overview", href: ROUTES.admin }];
-  }
-
-  return [
-    { name: "Overview", href: ROUTES.dashboard },
-    { name: "Medications", href: ROUTES.medications },
-    { name: "Reports", href: ROUTES.reports },
-    { name: "Caregiver support", href: ROUTES.hireNurse },
-  ];
-};

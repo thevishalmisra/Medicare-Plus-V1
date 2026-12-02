@@ -132,13 +132,24 @@
 }
 
 @media (min-width: 1024px) {
+  #root > div:has(> .app-header) {
+    transition: padding-left 240ms ease-in-out;
+  }
+
+  .app-header {
+    width: calc(100% + var(--sidebar-offset, 0rem));
+    margin-left: calc(-1 * var(--sidebar-offset, 0rem));
+    transition:
+      margin-left 240ms ease-in-out,
+      width 240ms ease-in-out;
+  }
+
   #root > div:has(> .app-header[data-sidebar-open="true"]) {
     padding-left: 16rem;
   }
 
   .app-header[data-sidebar-open="true"] {
-    margin-left: -16rem;
-    width: calc(100% + 16rem);
+    --sidebar-offset: 16rem;
   }
 }
 

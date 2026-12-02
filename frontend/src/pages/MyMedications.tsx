@@ -1,4 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useEffect } from "react";
+import { PrescriptionScanner } from "@/components/ui/PrescriptionScanner";
+import { api, errorMessage } from "@/lib/api";
+import { patientProfile } from "@/data/patientProfile";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { VideoCall } from "@/components/ui/VideoCall";
@@ -35,7 +38,6 @@ import {
   Plus,
   Trash2,
   Upload,
-  Camera,
   Calendar,
   Clock,
   Bell,
@@ -50,7 +52,6 @@ import {
   FileText,
   Video,
   Phone,
-  MessageSquare,
   Pill,
   Syringe,
   Target,
@@ -105,38 +106,11 @@ interface HealthMetrics {
   oxygenSaturation: { value: number; date: string }[];
 }
 
-interface PatientProfile {
-  id: string;
-  name: string;
-  age: number;
-  gender: string;
-  bloodType: string;
-  allergies: string[];
-  emergencyContact: {
-    name: string;
-    relation: string;
-    phone: string;
-  };
-  insurance: {
-    provider: string;
-    policyNumber: string;
-  };
-  primaryDoctor: {
-    name: string;
-    specialty: string;
-    phone: string;
-  };
-}
-
 export default function MyMedications() {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [extractedData, setExtractedData] = useState<any>(null);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [selectedMedication, setSelectedMedication] =
     useState<Medication | null>(null);
   const [activeTab, setActiveTab] = useState("medications");
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newMed, setNewMed] = useState({
@@ -147,57 +121,23 @@ export default function MyMedications() {
     type: "tablet" as any,
   });
 
-  const handleManualAdd = () => {
-    if (!newMed.name) return;
-    const medication: Medication = {
-      id: `manual-${Date.now()}`,
-      name: newMed.name,
-      dosage: newMed.dosage,
-      frequency: newMed.frequency,
-      purpose: newMed.purpose,
-      type: newMed.type,
-      startDate: new Date().toISOString().split("T")[0],
-      timeSlots: ["09:00"],
-      taken: [],
-      sideEffects: [],
-      prescribedBy: "Self",
-      instructions: "",
-      color: "white",
-      interactions: [],
-    };
-    setMedications([...medications, medication]);
-    setIsAddModalOpen(false);
-    setNewMed({
-      name: "",
-      dosage: "",
-      frequency: "",
-      purpose: "",
-      type: "tablet",
-    });
+  const handleManualAdd = async () => {
+    if (loadingMedications || !newMed.name.trim()) return;
+    try {
+      const medication = await api<Medication>("/medications", "POST", newMed);
+      setMedications((previous) => [...previous, medication]);
+      setIsAddModalOpen(false);
+      setNewMed({
+        name: "",
+        dosage: "",
+        frequency: "",
+        purpose: "",
+        type: "tablet",
+      });
+    } catch (error) {
+      alert(errorMessage(error));
+    }
   };
-
-  const [patientProfile] = useState<PatientProfile>({
-    id: "1",
-    name: "Rahul Sharma",
-    age: 45,
-    gender: "Male",
-    bloodType: "A+",
-    allergies: ["Penicillin", "Shellfish", "Latex"],
-    emergencyContact: {
-      name: "Priya Sharma",
-      relation: "Spouse",
-      phone: "+91 98765 43210",
-    },
-    insurance: {
-      provider: "Star Health Insurance",
-      policyNumber: "SH123456789",
-    },
-    primaryDoctor: {
-      name: "Dr. Sunita Sharma",
-      specialty: "Internal Medicine",
-      phone: "+91 91234 56789",
-    },
-  });
 
   const [healthConditions] = useState<HealthCondition[]>([
     {
@@ -257,145 +197,34 @@ export default function MyMedications() {
     ],
   });
 
-  const [medications, setMedications] = useState<Medication[]>([
-    {
-      id: "1",
-      name: "Lisinopril",
-      dosage: "10mg",
-      frequency: "Once daily",
-      startDate: "2024-01-01",
-      timeSlots: ["09:00"],
-      taken: [true, false, true, true, false, true, true],
-      sideEffects: ["Dry cough", "Dizziness"],
-      prescribedBy: "Dr. Sunita Sharma",
-      purpose: "Blood pressure control",
-      instructions:
-        "Take with or without food. Monitor blood pressure regularly.",
-      refillDate: "2024-02-01",
-      remainingPills: 15,
-      type: "tablet",
-      color: "white",
-      shape: "round",
-      interactions: ["Potassium supplements", "NSAIDs"],
-    },
-    {
-      id: "2",
-      name: "Metformin",
-      dosage: "500mg",
-      frequency: "Twice daily",
-      startDate: "2024-01-01",
-      timeSlots: ["08:00", "20:00"],
-      taken: [true, true, false, true, true, false, true],
-      sideEffects: ["Nausea", "Stomach upset"],
-      prescribedBy: "Dr. Sunita Sharma",
-      purpose: "Diabetes management",
-      instructions: "Take with meals to reduce stomach upset.",
-      refillDate: "2024-01-25",
-      remainingPills: 8,
-      type: "tablet",
-      color: "white",
-      shape: "oval",
-      interactions: ["Alcohol", "Contrast dyes"],
-    },
-    {
-      id: "3",
-      name: "Amlodipine",
-      dosage: "5mg",
-      frequency: "Once daily",
-      startDate: "2024-01-05",
-      timeSlots: ["21:00"],
-      taken: [true, true, true, false, true, true, true],
-      sideEffects: ["Swelling in ankles", "Fatigue"],
-      prescribedBy: "Dr. Sunita Sharma",
-      purpose: "Blood pressure control",
-      instructions:
-        "Take at the same time each day, preferably in the evening.",
-      refillDate: "2024-02-05",
-      remainingPills: 22,
-      type: "tablet",
-      color: "white",
-      shape: "round",
-      interactions: ["Grapefruit juice"],
-    },
-  ]);
+  const [medications, setMedications] = useState<Medication[]>([]);
+  const [loadingMedications, setLoadingMedications] = useState(true);
+  useEffect(() => {
+    let active = true;
+    api<Medication[]>("/medications").then(
+      (result) => {
+        if (active) {
+          setMedications(result);
+          setLoadingMedications(false);
+        }
+      },
+      (error) => {
+        if (active) alert(errorMessage(error));
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      processPrescription(file);
-    }
-  };
-
-  const processPrescription = async (file: File) => {
-    setIsProcessing(true);
-
-    // Simulate OCR processing
-    setTimeout(() => {
-      const mockExtractedData = {
-        doctorName: "Dr. Sunita Sharma",
-        date: "2024-01-15",
-        patientName: "Rahul Sharma",
-        medications: [
-          {
-            name: "Amoxicillin",
-            dosage: "500mg",
-            frequency: "Three times daily",
-            duration: "7 days",
-            instructions: "Take with food",
-            purpose: "Bacterial infection treatment",
-          },
-          {
-            name: "Ibuprofen",
-            dosage: "400mg",
-            frequency: "As needed",
-            duration: "5 days",
-            instructions: "Take with food. Do not exceed 3 doses per day",
-            purpose: "Pain and inflammation relief",
-          },
-        ],
-      };
-
-      setExtractedData(mockExtractedData);
-      setIsProcessing(false);
-    }, 3000);
-  };
-
-  const addMedicationsFromPrescription = () => {
-    if (extractedData) {
-      const newMedications = extractedData.medications.map(
-        (med: any, index: number) => ({
-          id: `new-${Date.now()}-${index}`,
-          name: med.name,
-          dosage: med.dosage,
-          frequency: med.frequency,
-          startDate: new Date().toISOString().split("T")[0],
-          endDate: med.duration
-            ? new Date(
-                Date.now() + parseInt(med.duration) * 24 * 60 * 60 * 1000,
-              )
-                .toISOString()
-                .split("T")[0]
-            : undefined,
-          timeSlots: med.frequency.includes("three")
-            ? ["08:00", "14:00", "20:00"]
-            : med.frequency.includes("twice")
-              ? ["08:00", "20:00"]
-              : ["09:00"],
-          taken: [],
-          sideEffects: [],
-          prescribedBy: extractedData.doctorName,
-          purpose: med.purpose,
-          instructions: med.instructions,
-          type: "tablet" as const,
-          color: "white",
-          interactions: [],
-        }),
+  const removeMedication = async (id: string) => {
+    try {
+      await api("/medications/" + encodeURIComponent(id), "DELETE");
+      setMedications((previous) =>
+        previous.filter((medication) => medication.id !== id),
       );
-
-      setMedications((prev) => [...prev, ...newMedications]);
-      setExtractedData(null);
-      setSelectedFile(null);
+    } catch (error) {
+      alert(errorMessage(error));
     }
   };
 
@@ -432,51 +261,68 @@ export default function MyMedications() {
       />
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-12 overflow-hidden">
+      <section className="relative overflow-hidden py-6 sm:py-10">
         <div className="absolute inset-0 bg-primary/5" />
-        <div className="container mx-auto px-6 relative">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-health-primary/10 rounded-2xl mb-6 animate-float">
-              <Pill className="h-8 w-8 text-health-primary" />
-            </div>
-            <h1 className="mb-4 text-3xl font-semibold md:text-4xl">
-              Smart Health Management
-            </h1>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Comprehensive medication tracking, health monitoring, and
-              Medication and prescription management
+        <div className="page-container relative">
+          <div>
+            <h1 className="text-2xl font-semibold sm:text-3xl">Medications</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Manage your medication list and scan prescriptions.
             </p>
           </div>
         </div>
       </section>
 
       {/* Main Content */}
-      <section className="py-12">
-        <div className="container mx-auto px-6">
+      <section className="py-5 sm:py-8">
+        <div className="page-container">
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
-            className="space-y-8"
+            className="min-w-0 space-y-5"
           >
-            <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="medications">Medications</TabsTrigger>
-              <TabsTrigger value="profile">Health Profile</TabsTrigger>
-              <TabsTrigger value="conditions">Conditions</TabsTrigger>
-              <TabsTrigger value="metrics">Health Metrics</TabsTrigger>
-              <TabsTrigger value="prescription">
-                Upload Prescription
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-5">
+              <TabsTrigger
+                className="min-h-11 whitespace-normal px-2"
+                value="medications"
+              >
+                Medications
+              </TabsTrigger>
+              <TabsTrigger
+                className="min-h-11 whitespace-normal px-2"
+                value="profile"
+              >
+                Health Profile
+              </TabsTrigger>
+              <TabsTrigger
+                className="min-h-11 whitespace-normal px-2"
+                value="conditions"
+              >
+                Conditions
+              </TabsTrigger>
+              <TabsTrigger
+                className="min-h-11 whitespace-normal px-2"
+                value="metrics"
+              >
+                Health Metrics
+              </TabsTrigger>
+              <TabsTrigger
+                className="min-h-11 whitespace-normal px-2"
+                value="prescription"
+              >
+                Scan prescription
               </TabsTrigger>
             </TabsList>
 
             {/* Medications Tab */}
             <TabsContent value="medications" className="space-y-6">
               {/* Quick Actions */}
-              <div className="grid md:grid-cols-4 gap-4 mb-8">
+              <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
                 <Card
                   className="glass-morphism hover-lift cursor-pointer"
                   onClick={() => setShowVideoCall(true)}
                 >
-                  <CardContent className="p-6 text-center">
+                  <CardContent className="p-3 text-center sm:p-6">
                     <Video className="h-8 w-8 mx-auto mb-3 text-health-primary" />
                     <h3 className="font-semibold mb-1">Video Consultation</h3>
                     <p className="text-sm text-gray-600 ">
@@ -484,37 +330,17 @@ export default function MyMedications() {
                     </p>
                   </CardContent>
                 </Card>
-                <Card className="glass-morphism hover-lift cursor-pointer">
-                  <CardContent className="p-6 text-center">
-                    <Phone className="h-8 w-8 mx-auto mb-3 text-health-secondary" />
-                    <h3 className="font-semibold mb-1">Call Doctor</h3>
-                    <p className="text-sm text-gray-600 ">
-                      Quick phone call
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="glass-morphism hover-lift cursor-pointer">
-                  <CardContent className="p-6 text-center">
-                    <MessageSquare className="h-8 w-8 mx-auto mb-3 text-blue-600" />
-                    <h3 className="font-semibold mb-1">Message Doctor</h3>
-                    <p className="text-sm text-gray-600 ">
-                      Send a message
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="glass-morphism hover-lift cursor-pointer">
-                  <CardContent className="p-6 text-center">
-                    <Upload className="h-8 w-8 mx-auto mb-3 text-purple-600" />
-                    <h3 className="font-semibold mb-1">Upload Prescription</h3>
-                    <p className="text-sm text-gray-600 ">
-                      Add new medications
-                    </p>
-                  </CardContent>
-                </Card>
+                <Button
+                  variant="outline"
+                  className="h-full min-h-20 whitespace-normal"
+                  onClick={() => setActiveTab("prescription")}
+                >
+                  <Upload /> Scan prescription
+                </Button>
               </div>
 
               {/* Medication List */}
-              <div className="flex justify-between items-center mb-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold text-gray-900 ">
                   Your Medications
                 </h2>
@@ -527,172 +353,168 @@ export default function MyMedications() {
                 </Button>
               </div>
               <div className="grid gap-6">
-                {medications.map((medication) => (
-                  <Card
-                    key={medication.id}
-                    className="glass-morphism hover-lift"
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className="flex items-center space-x-4">
-                          <div className="w-12 h-12 bg-health-primary/10 rounded-xl flex items-center justify-center">
-                            <Pill className="h-6 w-6 text-health-primary" />
+                {!loadingMedications &&
+                  medications.map((medication) => (
+                    <Card
+                      key={medication.id}
+                      className="glass-morphism hover-lift"
+                    >
+                      <CardContent className="p-6">
+                        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3 break-words">
+                            <div className="hidden w-12 h-12 shrink-0 sm:flex bg-health-primary/10 rounded-xl items-center justify-center">
+                              <Pill className="h-6 w-6 text-health-primary" />
+                            </div>
+                            <div>
+                              <h3 className="text-xl font-bold text-gray-900 ">
+                                {medication.name}
+                              </h3>
+                              <p className="text-gray-600 ">
+                                {medication.dosage} • {medication.frequency}
+                              </p>
+                              <div className="mt-1 flex flex-wrap items-center gap-2">
+                                <Badge variant="outline" className="text-xs">
+                                  {medication.type}
+                                </Badge>
+                                <Badge variant="secondary" className="text-xs">
+                                  {medication.purpose}
+                                </Badge>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="text-right flex flex-col items-end">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-100 mb-2 h-8 w-8"
+                              onClick={() => removeMedication(medication.id)}
+                              aria-label={`Remove ${medication.name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                            <div className="text-sm text-gray-500 mb-1">
+                              Adherence
+                            </div>
+                            <div className="text-2xl font-bold text-health-primary">
+                              {calculateAdherence(medication)}%
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Progress Bar */}
+                        <div className="mb-4">
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Weekly Adherence</span>
+                            <span>{calculateAdherence(medication)}%</span>
+                          </div>
+                          <Progress
+                            value={calculateAdherence(medication)}
+                            className="h-2"
+                          />
+                        </div>
+
+                        {/* Schedule */}
+                        <div className="grid md:grid-cols-2 gap-4 mb-4">
+                          <div>
+                            <h4 className="font-semibold mb-2 text-gray-900 ">
+                              Daily Schedule
+                            </h4>
+                            <div className="space-y-2">
+                              {medication.timeSlots.map((time, index) => (
+                                <div
+                                  key={index}
+                                  className="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
+                                >
+                                  <div className="flex items-center space-x-2">
+                                    <Clock className="h-4 w-4 text-gray-400" />
+                                    <span className="text-sm">{time}</span>
+                                  </div>
+                                  <CheckCircle className="h-4 w-4 text-green-600" />
+                                </div>
+                              ))}
+                            </div>
                           </div>
                           <div>
-                            <h3 className="text-xl font-bold text-gray-900 ">
-                              {medication.name}
-                            </h3>
-                            <p className="text-gray-600 ">
-                              {medication.dosage} • {medication.frequency}
-                            </p>
-                            <div className="flex items-center space-x-2 mt-1">
-                              <Badge variant="outline" className="text-xs">
-                                {medication.type}
-                              </Badge>
-                              <Badge variant="secondary" className="text-xs">
-                                {medication.purpose}
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-right flex flex-col items-end">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-red-500 hover:text-red-700 hover:bg-red-100 mb-2 h-8 w-8"
-                            onClick={() =>
-                              setMedications(
-                                medications.filter(
-                                  (m) => m.id !== medication.id,
-                                ),
-                              )
-                            }
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                          <div className="text-sm text-gray-500 mb-1">
-                            Adherence
-                          </div>
-                          <div className="text-2xl font-bold text-health-primary">
-                            {calculateAdherence(medication)}%
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Progress Bar */}
-                      <div className="mb-4">
-                        <div className="flex justify-between text-sm mb-2">
-                          <span>Weekly Adherence</span>
-                          <span>{calculateAdherence(medication)}%</span>
-                        </div>
-                        <Progress
-                          value={calculateAdherence(medication)}
-                          className="h-2"
-                        />
-                      </div>
-
-                      {/* Schedule */}
-                      <div className="grid md:grid-cols-2 gap-4 mb-4">
-                        <div>
-                          <h4 className="font-semibold mb-2 text-gray-900 ">
-                            Daily Schedule
-                          </h4>
-                          <div className="space-y-2">
-                            {medication.timeSlots.map((time, index) => (
-                              <div
-                                key={index}
-                                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg"
-                              >
-                                <div className="flex items-center space-x-2">
-                                  <Clock className="h-4 w-4 text-gray-400" />
-                                  <span className="text-sm">{time}</span>
-                                </div>
-                                <CheckCircle className="h-4 w-4 text-green-600" />
+                            <h4 className="font-semibold mb-2 text-gray-900 ">
+                              Prescription Details
+                            </h4>
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span>Prescribed by:</span>
+                                <span className="font-medium">
+                                  {medication.prescribedBy}
+                                </span>
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <h4 className="font-semibold mb-2 text-gray-900 ">
-                            Prescription Details
-                          </h4>
-                          <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                              <span>Prescribed by:</span>
-                              <span className="font-medium">
-                                {medication.prescribedBy}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span>Remaining pills:</span>
-                              <span className="font-medium">
-                                {medication.remainingPills}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span>Refill date:</span>
-                              <span className="font-medium">
-                                {medication.refillDate}
-                              </span>
+                              <div className="flex justify-between">
+                                <span>Remaining pills:</span>
+                                <span className="font-medium">
+                                  {medication.remainingPills}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Refill date:</span>
+                                <span className="font-medium">
+                                  {medication.refillDate}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Instructions and Side Effects */}
-                      <div className="space-y-3">
-                        {medication.instructions && (
-                          <Alert>
-                            <FileText className="h-4 w-4" />
-                            <AlertTitle>Instructions</AlertTitle>
-                            <AlertDescription>
-                              {medication.instructions}
-                            </AlertDescription>
-                          </Alert>
-                        )}
+                        {/* Instructions and Side Effects */}
+                        <div className="space-y-3">
+                          {medication.instructions && (
+                            <Alert>
+                              <FileText className="h-4 w-4" />
+                              <AlertTitle>Instructions</AlertTitle>
+                              <AlertDescription>
+                                {medication.instructions}
+                              </AlertDescription>
+                            </Alert>
+                          )}
 
-                        {medication.sideEffects.length > 0 && (
-                          <Alert>
-                            <AlertTriangle className="h-4 w-4" />
-                            <AlertTitle>Possible Side Effects</AlertTitle>
-                            <AlertDescription>
-                              {medication.sideEffects.join(", ")}
-                            </AlertDescription>
-                          </Alert>
-                        )}
+                          {medication.sideEffects.length > 0 && (
+                            <Alert>
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertTitle>Possible Side Effects</AlertTitle>
+                              <AlertDescription>
+                                {medication.sideEffects.join(", ")}
+                              </AlertDescription>
+                            </Alert>
+                          )}
 
-                        {medication.interactions.length > 0 && (
-                          <Alert variant="destructive">
-                            <AlertTriangle className="h-4 w-4" />
-                            <AlertTitle>Drug Interactions</AlertTitle>
-                            <AlertDescription>
-                              Avoid: {medication.interactions.join(", ")}
-                            </AlertDescription>
-                          </Alert>
-                        )}
-                      </div>
+                          {medication.interactions.length > 0 && (
+                            <Alert variant="destructive">
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertTitle>Drug Interactions</AlertTitle>
+                              <AlertDescription>
+                                Avoid: {medication.interactions.join(", ")}
+                              </AlertDescription>
+                            </Alert>
+                          )}
+                        </div>
 
-                      {/* Actions */}
-                      <div className="flex gap-3 mt-4">
-                        <Button
-                          onClick={() => setSelectedMedication(medication)}
-                          className="bg-health-primary hover:bg-health-primary/90"
-                        >
-                          <Settings className="h-4 w-4 mr-2" />
-                          Manage
-                        </Button>
-                        <Button variant="outline">
-                          <Bell className="h-4 w-4 mr-2" />
-                          Set Reminder
-                        </Button>
-                        <Button variant="outline">
-                          <Share className="h-4 w-4 mr-2" />
-                          Share with Doctor
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                        {/* Actions */}
+                        <div className="mt-4 flex flex-wrap gap-3">
+                          <Button
+                            onClick={() => setSelectedMedication(medication)}
+                            className="bg-health-primary hover:bg-health-primary/90"
+                          >
+                            <Settings className="h-4 w-4 mr-2" />
+                            Manage
+                          </Button>
+                          <Button variant="outline">
+                            <Bell className="h-4 w-4 mr-2" />
+                            Set Reminder
+                          </Button>
+                          <Button variant="outline">
+                            <Share className="h-4 w-4 mr-2" />
+                            Share with Doctor
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
               </div>
             </TabsContent>
 
@@ -866,12 +688,12 @@ export default function MyMedications() {
                 {healthConditions.map((condition) => (
                   <Card key={condition.id} className="glass-morphism">
                     <CardContent className="p-6">
-                      <div className="flex justify-between items-start mb-4">
+                      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <h3 className="text-xl font-bold text-gray-900 mb-2">
                             {condition.name}
                           </h3>
-                          <div className="flex items-center space-x-4">
+                          <div className="flex min-w-0 items-center gap-3 break-words">
                             <Badge
                               variant={
                                 condition.severity === "mild"
@@ -1182,172 +1004,16 @@ export default function MyMedications() {
               </div>
             </TabsContent>
 
-            {/* Upload Prescription Tab */}
-            <TabsContent value="prescription" className="space-y-6">
-              <Card className="glass-morphism">
+            <TabsContent value="prescription">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Upload className="h-5 w-5 mr-2 text-health-primary" />
-                    AI Prescription Processing
-                  </CardTitle>
+                  <CardTitle>Scan a prescription</CardTitle>
                   <CardDescription>
-                    Upload your prescription and our AI will automatically
-                    extract medication information
+                    Turn a photo into editable text.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  {!selectedFile && !extractedData && (
-                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center">
-                      <div className="space-y-4">
-                        <div className="flex justify-center space-x-4">
-                          <Button
-                            onClick={() => fileInputRef.current?.click()}
-                            className="bg-health-primary hover:bg-health-primary/90"
-                          >
-                            <Upload className="h-4 w-4 mr-2" />
-                            Upload File
-                          </Button>
-                          <Button variant="outline">
-                            <Camera className="h-4 w-4 mr-2" />
-                            Take Photo
-                          </Button>
-                        </div>
-                        <p className="text-gray-600 ">
-                          Supported formats: PDF, JPG, PNG, HEIC
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {isProcessing && (
-                    <div className="text-center py-12">
-                      <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-health-primary mx-auto mb-4"></div>
-                      <h3 className="text-lg font-semibold mb-2">
-                        Processing Prescription...
-                      </h3>
-                      <p className="text-gray-600 ">
-                        Our AI is reading and extracting medication information
-                      </p>
-                    </div>
-                  )}
-
-                  {extractedData && (
-                    <div className="space-y-6">
-                      <Alert>
-                        <CheckCircle className="h-4 w-4" />
-                        <AlertTitle>
-                          Prescription Processed Successfully!
-                        </AlertTitle>
-                        <AlertDescription>
-                          Review the extracted information below and add to your
-                          medications.
-                        </AlertDescription>
-                      </Alert>
-
-                      <Card>
-                        <CardHeader>
-                          <CardTitle>Extracted Prescription Details</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          <div className="grid md:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg">
-                            <div>
-                              <Label className="text-sm font-medium">
-                                Doctor
-                              </Label>
-                              <p className="font-semibold">
-                                {extractedData.doctorName}
-                              </p>
-                            </div>
-                            <div>
-                              <Label className="text-sm font-medium">
-                                Date
-                              </Label>
-                              <p className="font-semibold">
-                                {extractedData.date}
-                              </p>
-                            </div>
-                            <div>
-                              <Label className="text-sm font-medium">
-                                Patient
-                              </Label>
-                              <p className="font-semibold">
-                                {extractedData.patientName}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div>
-                            <h3 className="font-semibold mb-3">
-                              Medications Found:
-                            </h3>
-                            <div className="space-y-3">
-                              {extractedData.medications.map(
-                                (med: any, index: number) => (
-                                  <div
-                                    key={index}
-                                    className="p-4 border border-gray-200 rounded-lg"
-                                  >
-                                    <div className="grid md:grid-cols-2 gap-4">
-                                      <div>
-                                        <h4 className="font-semibold text-lg">
-                                          {med.name}
-                                        </h4>
-                                        <p className="text-sm text-gray-600 ">
-                                          {med.dosage} • {med.frequency}
-                                        </p>
-                                        <p className="text-sm text-gray-600 ">
-                                          Duration: {med.duration}
-                                        </p>
-                                      </div>
-                                      <div>
-                                        <div className="text-sm space-y-1">
-                                          <div>
-                                            <strong>Purpose:</strong>{" "}
-                                            {med.purpose}
-                                          </div>
-                                          <div>
-                                            <strong>Instructions:</strong>{" "}
-                                            {med.instructions}
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                ),
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex gap-3">
-                            <Button
-                              onClick={addMedicationsFromPrescription}
-                              className="bg-health-primary hover:bg-health-primary/90"
-                            >
-                              <Plus className="h-4 w-4 mr-2" />
-                              Add to My Medications
-                            </Button>
-                            <Button
-                              variant="outline"
-                              onClick={() => {
-                                setExtractedData(null);
-                                setSelectedFile(null);
-                              }}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  )}
-
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileUpload}
-                    accept=".pdf,.jpg,.jpeg,.png,.heic"
-                    className="hidden"
-                  />
+                <CardContent>
+                  <PrescriptionScanner />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1357,7 +1023,7 @@ export default function MyMedications() {
 
       {/* Add Medication Modal */}
       <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Add New Medication</DialogTitle>
             <DialogDescription>

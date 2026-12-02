@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loading } from "@/components/ui/loading";
 import { ROUTES } from "@/config/navigation";
+import { AccountGate } from "@/components/layout/AccountGate";
 
 const Home = lazy(() => import("@/pages/Home"));
 const About = lazy(() => import("@/pages/About"));
@@ -11,7 +12,7 @@ const DoctorDashboard = lazy(() => import("@/pages/DoctorDashboard"));
 const HireNurse = lazy(() => import("@/pages/HireNurse"));
 const MyMedications = lazy(() => import("@/pages/MyMedications"));
 const MyReports = lazy(() => import("@/pages/MyReports"));
-const AdminPanel = lazy(() => import("@/pages/AdminPanel"));
+const PatientProfile = lazy(() => import("@/pages/PatientProfile"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const App = () => (
@@ -21,12 +22,16 @@ const App = () => (
         <Route path={ROUTES.home} element={<Home />} />
         <Route path={ROUTES.about} element={<About />} />
         <Route path={ROUTES.login} element={<Login />} />
-        <Route path={ROUTES.dashboard} element={<Dashboard />} />
-        <Route path={ROUTES.doctorDashboard} element={<DoctorDashboard />} />
         <Route path={ROUTES.hireNurse} element={<HireNurse />} />
-        <Route path={ROUTES.medications} element={<MyMedications />} />
-        <Route path={ROUTES.reports} element={<MyReports />} />
-        <Route path={ROUTES.admin} element={<AdminPanel />} />
+        <Route element={<AccountGate role="patient" />}>
+          <Route path={ROUTES.dashboard} element={<Dashboard />} />
+          <Route path={ROUTES.medications} element={<MyMedications />} />
+          <Route path={ROUTES.reports} element={<MyReports />} />
+          <Route path={ROUTES.patientProfile} element={<PatientProfile />} />
+        </Route>
+        <Route element={<AccountGate role="doctor" />}>
+          <Route path={ROUTES.doctorDashboard} element={<DoctorDashboard />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

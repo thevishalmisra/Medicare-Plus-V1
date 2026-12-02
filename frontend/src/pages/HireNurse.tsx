@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { api, errorMessage } from "@/lib/api";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import {
@@ -269,11 +270,18 @@ export default function HireNurse() {
     setIsContactDialogOpen(true);
   };
 
-  const handleSendMessage = () => {
-    console.log("Contact request:", { selectedCaregiver, contactDetails });
-    alert(
-      `Contact request sent to ${selectedCaregiver?.name}!\n\nYou will receive a response within ${selectedCaregiver?.responseTime}.`,
-    );
+  const handleSendMessage = async () => {
+    if (!selectedCaregiver) return;
+    try {
+      const request = await api<{ id: string }>("/caregiver-requests", "POST", {
+        ...contactDetails,
+        caregiver: selectedCaregiver.name,
+      });
+      alert(`Request recorded for this session. Reference: ${request.id}. No message was sent to the caregiver.`);
+    } catch (error) {
+      alert(errorMessage(error));
+      return;
+    }
     setIsContactDialogOpen(false);
     setContactDetails({
       name: "",

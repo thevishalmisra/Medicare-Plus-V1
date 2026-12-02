@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import {
@@ -61,6 +61,38 @@ export default function MyReports() {
   const [selectedTab, setSelectedTab] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("date");
+  const input = useRef<HTMLInputElement>(null);
+  const nextAttachmentId = useRef(0);
+  const [attachments, setAttachments] = useState<{ id: string; file: File }[]>(
+    [],
+  );
+  const [uploadError, setUploadError] = useState("");
+
+  function addReport(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (
+      !["application/pdf", "image/jpeg", "image/png"].includes(file.type) ||
+      !file.size ||
+      file.size > 10 * 1024 * 1024
+    ) {
+      setUploadError("Choose a PDF, JPEG, or PNG file up to 10 MB.");
+      return;
+    }
+    setUploadError("");
+    const id = String(nextAttachmentId.current++);
+    setAttachments((previous) => [{ id, file }, ...previous]);
+  }
+
+  function downloadReport(file: File) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   const reports: HealthReport[] = [
     {
@@ -325,8 +357,15 @@ export default function MyReports() {
       />
 
       <div className="container mx-auto px-4 py-8">
+        <input
+          ref={input}
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          onChange={addReport}
+          hidden
+        />
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
               My Health Reports
@@ -337,7 +376,7 @@ export default function MyReports() {
           </div>
 
           <div className="flex space-x-2">
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => input.current?.click()}>
               <Upload className="mr-2 h-4 w-4" />
               Upload Report
             </Button>
@@ -347,6 +386,54 @@ export default function MyReports() {
             </Button>
           </div>
         </div>
+        {uploadError && (
+          <p role="alert" className="mb-4 text-sm text-destructive">
+            {uploadError}
+          </p>
+        )}
+        {attachments.length > 0 && (
+          <section
+            aria-label="Local reports"
+            className="mb-8 rounded-xl border bg-card p-4 sm:p-6"
+          >
+            <h2 className="font-semibold">Reports added on this page</h2>
+            <p role="status" className="mb-3 text-sm text-muted-foreground">
+              {attachments.length} added. Files stay in this browser and clear
+              when you leave this page.
+            </p>
+            <ul className="divide-y">
+              {attachments.map(({ id, file }) => (
+                <li
+                  key={id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                >
+                  <p className="min-w-0 break-all text-sm">{file.name}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => downloadReport(file)}
+                    >
+                      Download
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Remove ${file.name}`}
+                      onClick={() =>
+                        setAttachments((previous) =>
+                          previous.filter((item) => item.id !== id),
+                        )
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -668,7 +755,11 @@ export default function MyReports() {
                 <CardTitle>Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button className="w-full justify-start" variant="outline">
+                <Button
+                  className="w-full justify-start"
+                  variant="outline"
+                  onClick={() => input.current?.click()}
+                >
                   <Upload className="mr-2 h-4 w-4" />
                   Upload Report
                 </Button>
