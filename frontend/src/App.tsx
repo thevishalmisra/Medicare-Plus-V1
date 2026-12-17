@@ -11,6 +11,7 @@ const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const DoctorDashboard = lazy(() => import("@/pages/DoctorDashboard"));
 const HireNurse = lazy(() => import("@/pages/HireNurse"));
 const MyMedications = lazy(() => import("@/pages/MyMedications"));
+const SmartDispenser = lazy(() => import("@/pages/SmartDispenser"));
 const MyReports = lazy(() => import("@/pages/MyReports"));
 const PatientProfile = lazy(() => import("@/pages/PatientProfile"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -26,6 +27,7 @@ const App = () => (
         <Route element={<AccountGate role="patient" />}>
           <Route path={ROUTES.dashboard} element={<Dashboard />} />
           <Route path={ROUTES.medications} element={<MyMedications />} />
+          <Route path={ROUTES.smartDispenser} element={<SmartDispenser />} />
           <Route path={ROUTES.reports} element={<MyReports />} />
           <Route path={ROUTES.patientProfile} element={<PatientProfile />} />
         </Route>

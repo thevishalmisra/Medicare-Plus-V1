@@ -35,8 +35,15 @@ test("accounts, role checks, medications, caregiver requests, and sign-out", asy
   const added = await call("/medications", "POST", patient, { name: "Sample", type: "tablet" });
   assert.equal(added.status, 201);
   const medication = await added.json();
-  assert.equal((await (await call("/medications", "GET", patient)).json()).length, 1);
+  const parsed = await call("/prescriptions/parse", "POST", patient, { text: "Metformin 500mg twice daily" });
+  assert.deepEqual(await parsed.json(), [{ name: "Metformin", dosage: "500mg", frequency: "twice daily", timeSlots: ["08:00", "20:00"] }]);
+  const scheduledResponse = await call("/medications", "POST", patient, { name: "Metformin", type: "tablet", timeSlots: ["08:00", "20:00"] });
+  const scheduled = await scheduledResponse.json();
+  const dose = await call(`/medications/${scheduled.id}/doses/0`, "PATCH", patient, { taken: true });
+  assert.equal((await dose.json()).taken[0], true);
+  assert.equal((await (await call("/medications", "GET", patient)).json()).length, 2);
   assert.equal((await call(`/medications/${medication.id}`, "DELETE", patient)).status, 200);
+  assert.equal((await call(`/medications/${scheduled.id}`, "DELETE", patient)).status, 200);
   assert.deepEqual(await (await call("/medications", "GET", patient)).json(), []);
   assert.equal((await call("/caregiver-requests", "POST", patient, { caregiver: "Sample", name: "Sample", phone: "0000000000" })).status, 201);
   assert.equal((await call("/auth/logout", "POST", patient)).status, 200);

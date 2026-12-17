@@ -44,6 +44,24 @@ function field(body, key, limit, required = true) {
   return value;
 }
 
+function prescriptionSchedule(text) {
+  const frequencyTimes = {
+    once: ["08:00"],
+    "once daily": ["08:00"],
+    twice: ["08:00", "20:00"],
+    "twice daily": ["08:00", "20:00"],
+    "three times": ["08:00", "14:00", "20:00"],
+    "three times daily": ["08:00", "14:00", "20:00"],
+  };
+  const pattern = /([A-Za-z][A-Za-z0-9 -]{1,80}?)\s+(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|units?))\s+(once daily|twice daily|three times daily|once|twice|three times)\b/gi;
+  return [...text.matchAll(pattern)].map((match) => ({
+    name: match[1].trim().replace(/\s+/g, " "),
+    dosage: match[2].replace(/\s+/g, ""),
+    frequency: match[3].toLowerCase(),
+    timeSlots: frequencyTimes[match[3].toLowerCase()],
+  }));
+}
+
 const publicAccount = ({ name, email, role }) => ({ name, email, role });
 const sessionCookie = (token, seconds) =>
   `${cookieName}=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${seconds}${secure}`;
@@ -103,6 +121,11 @@ export const server = createServer(async (request, response) => {
     if (!account) throw new RequestError(401, "Sign in to continue.");
     if (method === "GET" && path === "/api/account") return send(200, publicAccount(account));
     if (account.role !== "patient") throw new RequestError(403, "A patient account is required.");
+    if (path === "/api/prescriptions/parse" && method === "POST") {
+      const body = await readJson(request);
+      const text = field(body, "text", 10_000);
+      return send(200, prescriptionSchedule(text));
+    }
     if (path === "/api/medications" && method === "GET") return send(200, account.medications);
     if (path === "/api/medications" && method === "POST") {
       const body = await readJson(request);
@@ -114,7 +137,10 @@ export const server = createServer(async (request, response) => {
         purpose: field(body, "purpose", 300, false),
         type: field(body, "type", 20),
         startDate: new Date().toISOString().slice(0, 10),
-        timeSlots: [], taken: [], sideEffects: [], interactions: [],
+        timeSlots: Array.isArray(body.timeSlots)
+          ? body.timeSlots.filter((time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time)).slice(0, 6)
+          : [],
+        taken: [], sideEffects: [], interactions: [],
         prescribedBy: "Not provided", instructions: "", color: "white",
       };
       if (!["tablet", "capsule", "liquid", "injection", "cream"].includes(medication.type)) {
@@ -122,6 +148,18 @@ export const server = createServer(async (request, response) => {
       }
       account.medications.push(medication);
       return send(201, medication);
+    }
+    if (method === "PATCH" && path.match(/^\/api\/medications\/[^/]+\/doses\/\d+$/)) {
+      const [, , , medicationId, , doseIndexText] = path.split("/");
+      const medication = account.medications.find(({ id }) => id === medicationId);
+      const doseIndex = Number(doseIndexText);
+      if (!medication || !Number.isInteger(doseIndex) || doseIndex < 0 || doseIndex >= medication.timeSlots.length) {
+        throw new RequestError(404, "Dose not found.");
+      }
+      const body = await readJson(request);
+      if (typeof body.taken !== "boolean") throw new RequestError(400, "Check the taken field.");
+      medication.taken[doseIndex] = body.taken;
+      return send(200, medication);
     }
     if (method === "DELETE" && path.startsWith("/api/medications/")) {
       account.medications = account.medications.filter(({ id }) => id !== path.split("/").at(-1));
